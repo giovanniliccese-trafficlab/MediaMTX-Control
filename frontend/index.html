@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaMTX Web UI</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="" alt="Logo" width="30" height="24" class="d-inline-block align-text-top" id="app-logo">
+                MediaMTX Control
+            </a>
+            <div class="d-flex ms-auto align-items-center">
+                 <span class="navbar-text me-3 text-nowrap">Server Time: <span id="clock-display"></span></span>
+                 <button class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#logModal"><i class="bi bi-file-text"></i> Show LOG</button>
+                 <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear"></i> Settings</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- System Stats -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">CPU Load</h5>
+                        <canvas id="cpu-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">RAM Usage</h5>
+                        <canvas id="ram-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                     <div class="card-body">
+                        <h5 class="card-title">MediaMTX Status</h5>
+                        <p id="mediamtx-status" class="mb-0"><span class="badge bg-secondary">Unknown</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Dashboard Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Active Tasks</h2>
+            <div>
+                <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addTaskModal"><i class="bi bi-plus-circle"></i> Add Task</button>
+                <button class="btn btn-danger" id="clean-all-btn">
+                    <i class="bi bi-trash"></i> Clean All
+                </button>
+            </div>
+        </div>
+        <div id="task-dashboard" class="row">
+            <!-- Tasks will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTaskModalLabel">Add New Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTaskForm">
+                        <div class="mb-3">
+                            <label for="taskName" class="form-label">Stream Name</label>
+                            <input type="text" class="form-control" id="taskName" placeholder="e.g., task1" required>
+                            <div class="form-text">This will be the path on the RTSP server. (rtsp://.../[stream_name])</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="inputFile" class="form-label">Input File</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="inputFile" required readonly>
+                                <button class="btn btn-outline-secondary" type="button" id="browseButton" data-bs-toggle="modal" data-bs-target="#fileBrowserModal">Browse...</button>
+                            </div>
+                        </div>
+                         <div class="mb-3">
+                            <label for="startTime" class="form-label">Schedule Start Time (Optional)</label>
+                            <input type="datetime-local" class="form-control" id="startTime">
+                        </div>
+                        <div class="mb-3" id="start-position-container">
+                            <label for="startPosition" class="form-label">Start From Position (Optional)</label>
+                            <input type="text" class="form-control" id="startPosition" placeholder="HH:MM:SS">
+                            <div class="form-text">For single files only. The video will start streaming from this point.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save Task</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Browser Modal -->
+    <div class="modal fade" id="fileBrowserModal" tabindex="-1" aria-labelledby="fileBrowserModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content" style="height: 90vh;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="fileBrowserModalLabel">Select Video File(s)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#addTaskModal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="current-path" class="form-label">Current Path</label>
+                        <input type="text" class="form-control" id="current-path" readonly>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4" id="directory-tree-container">
+                            <ul id="directory-tree" class="list-group">
+                                <!-- Directory tree will be populated here -->
+                            </ul>
+                        </div>
+                        <div class="col-md-8">
+                            <ul id="fileList" class="list-group">
+                                <!-- File list will be populated here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-bs-target="#addTaskModal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="select-files-btn">Select Files</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="settingsForm">
+                        <div class="mb-3">
+                            <label for="themeSelector" class="form-label">Theme</label>
+                            <select class="form-select" id="themeSelector">
+                                <option value="auto">Auto</option>
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="refreshInterval" class="form-label">Dashboard Refresh Interval</label>
+                            <div class="d-flex align-items-center">
+                                <input type="range" class="form-range me-2" id="refreshInterval" min="1" max="60" step="1">
+                                <span id="refreshIntervalValue" class="text-muted">5s</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="chartTimeWindow" class="form-label">Chart Time Window</label>
+                            <select class="form-select" id="chartTimeWindow">
+                                <option value="60">Last Minute</option>
+                                <option value="600">Last 10 Minutes</option>
+                                <option value="1800">Last 30 Minutes</option>
+                                <option value="3600" selected>Last Hour</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="logoUrl" class="form-label">Custom Logo URL</label>
+                             <div class="form-text">Enter a URL or upload a file below. Uploading a file will override the URL.</div>
+                            <input type="url" class="form-control" id="logoUrl" placeholder="https://example.com/logo.png">
+                        </div>
+                         <div class="mb-3">
+                            <label for="logoFile" class="form-label">Upload Logo File</label>
+                            <input class="form-control" type="file" id="logoFile" accept="image/*">
+                        </div>
+                        <hr>
+                        <h6 class="text-muted">MediaMTX Server</h6>
+                         <div class="alert alert-info" role="alert">
+                           <i class="bi bi-info-circle-fill"></i> Note: Changes to these settings require a manual restart of the Docker containers to take effect.
+                        </div>
+                        <div class="mb-3">
+                            <label for="rtspPort" class="form-label">RTSP Port</label>
+                            <input type="number" class="form-control" id="rtspPort" placeholder="8554">
+                        </div>
+                         <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="rtspUser" class="form-label">Stream User (Optional)</label>
+                                <input type="text" class="form-control" id="rtspUser">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="rtspPass" class="form-label">Stream Password (Optional)</label>
+                                <input type="password" class="form-control" id="rtspPass">
+                            </div>
+                        </div>
+                        <hr>
+                        <h6 class="text-muted">Task Management</h6>
+                        <div class="mb-3">
+                            <label for="importFile" class="form-label">Import Tasks</label>
+                            <input class="form-control" type="file" id="importFile" accept="application/json">
+                             <div class="form-text">Import a previously exported `tasks.json` file. This will overwrite all current tasks.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Export Tasks</label>
+                            <a href="/api/tasks/export" class="btn btn-sm btn-outline-primary" id="export-tasks-btn">Download tasks.json</a>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Modal -->
+    <div class="modal fade" id="logModal" tabindex="-1" aria-labelledby="logModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logModalLabel">Application Log</h5>
+                     <button type="button" class="btn btn-primary me-2" id="refresh-log-btn"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <pre id="log-content"><code>Loading log...</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- HLS.js for video previews -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <!-- Custom App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

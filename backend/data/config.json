@@ -1,0 +1,8 @@
+{
+  "theme": "auto",
+  "rtspPort": "8554",
+  "rtspUser": "",
+  "rtspPass": "",
+  "refreshInterval": "1",
+  "chartTimeWindow": "3600"
+}

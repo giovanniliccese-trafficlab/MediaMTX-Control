@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    # ports:
+    #   - "3000:3000"
+    volumes:
+      - ./backend/data:/usr/src/app/data
+      # --- IMPORTANT ---
+      # Mount your removable drives or network shares here.
+      # The left side is the path on your host machine.
+      # The right side is the path inside the container. It should always be under /media/.
+      # Add one line per drive. Example:
+      - /mnt/usb1:/media/usb1:ro
+      # - /mnt/network_share:/media/network_share:ro
+    environment:
+      - BROWSE_PATH=/media
+    network_mode: "host" # Use host networking
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    network_mode: "host" # Use host networking
+    volumes:
+      - ./backend/data/mediamtx.yml:/mediamtx.yml
+    environment:
+      - MTX_CONF_PATH=/mediamtx.yml

@@ -1,0 +1,52 @@
+/* Custom Styles */
+body {
+    min-height: 100vh;
+    background-color: var(--bs-body-bg);
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #212529;
+    --bs-body-color: #dee2e6;
+}
+
+[data-bs-theme="light"] {
+     --bs-body-bg: #f8f9fa;
+    --bs-body-color: #212529;
+}
+
+
+.task-card {
+    transition: transform 0.2s;
+}
+
+.task-card:hover {
+    transform: scale(1.03);
+}
+
+.video-preview {
+    width: 100%;
+    background-color: #000;
+}
+
+.file-browser-item {
+    cursor: pointer;
+}
+.file-browser-item:hover {
+    background-color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .file-browser-item:hover {
+     background-color: #343a40;
+}
+
+/* Hide logo img if the src is empty to prevent broken image icon */
+#app-logo[src=""] {
+    display: none;
+}
+
+/* Ensure the logo is proportional */
+#app-logo {
+    max-height: 24px; /* Matches the navbar height */
+    width: auto;
+    object-fit: contain; /* Prevents stretching */
+}
